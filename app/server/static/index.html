@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SeeThrough Studio</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">S</div>
+          <div>
+            <h1>SeeThrough Studio</h1>
+            <p id="serverLine">连接中</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="key-field">
+            <span>API Key</span>
+            <input id="apiKey" type="password" autocomplete="off" placeholder="可选" />
+          </label>
+          <button class="icon-button" id="saveKeyBtn" type="button" title="保存 API Key" aria-label="保存 API Key">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l2 2v14H5z"/><path d="M8 4v6h8V4"/><path d="M8 18h8"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="control-panel" aria-label="控制面板">
+          <section class="tool-surface upload-surface">
+            <div class="section-head">
+              <h2>输入</h2>
+              <button class="text-button" id="clearBtn" type="button">清空</button>
+            </div>
+            <label class="dropzone" id="dropzone">
+              <input id="imageInput" type="file" accept="image/*" />
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 17v3h14v-3"/></svg>
+              </span>
+              <strong id="fileName">选择图片</strong>
+              <span id="fileMeta">PNG / JPG / WebP</span>
+            </label>
+            <label class="mask-picker" id="maskPicker">
+              <span>Mask</span>
+              <input id="maskInput" type="file" accept="image/*" />
+            </label>
+          </section>
+
+          <section class="tool-surface">
+            <div class="section-head">
+              <h2>任务</h2>
+            </div>
+            <div class="mode-grid" role="tablist" aria-label="任务类型">
+              <button class="mode-button active" data-action="psd" type="button">PSD</button>
+              <button class="mode-button" data-action="package" type="button">打包</button>
+              <button class="mode-button" data-action="analyze" type="button">分析</button>
+              <button class="mode-button" data-action="masks" type="button">Masks</button>
+              <button class="mode-button" data-action="remove-bg" type="button">去背景</button>
+              <button class="mode-button" data-action="inpaint" type="button">重绘</button>
+            </div>
+            <button class="primary-button" id="runBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9z"/></svg>
+              <span id="runLabel">生成 PSD</span>
+            </button>
+          </section>
+
+          <section class="tool-surface settings-surface">
+            <div class="section-head">
+              <h2>参数</h2>
+              <button class="text-button" id="balancedBtn" type="button">均衡</button>
+            </div>
+            <label>
+              <span>预设</span>
+              <select id="profile">
+                <option value="fast">fast</option>
+                <option value="balanced" selected>balanced</option>
+                <option value="quality">quality</option>
+              </select>
+            </label>
+            <label>
+              <span>背景</span>
+              <select id="removeBackground">
+                <option value="auto" selected>auto</option>
+                <option value="green">green</option>
+                <option value="none">none</option>
+              </select>
+            </label>
+            <div class="inpaint-options" id="inpaintOptions">
+              <label>
+                <span>重绘引擎</span>
+                <select id="inpaintEngine">
+                  <option value="opencv" selected>opencv</option>
+                  <option value="ai">ai</option>
+                </select>
+              </label>
+              <div class="two-col">
+                <label>
+                  <span>半径</span>
+                  <input id="inpaintRadius" type="number" min="1" max="24" step="0.5" value="3" />
+                </label>
+                <label>
+                  <span>强度</span>
+                  <input id="inpaintStrength" type="number" min="0" max="1" step="0.05" value="0.65" />
+                </label>
+              </div>
+              <label>
+                <span>提示词</span>
+                <input id="inpaintPrompt" type="text" placeholder="可选" />
+              </label>
+              <label>
+                <span>负面提示</span>
+                <input id="negativePrompt" type="text" placeholder="可选" />
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                <span>分辨率</span>
+                <input id="resolution" type="number" min="512" max="1536" step="64" value="1024" />
+              </label>
+              <label>
+                <span>深度</span>
+                <input id="resolutionDepth" type="number" min="384" max="1024" step="32" value="720" />
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                <span>步数</span>
+                <input id="steps" type="number" min="1" max="80" step="1" value="30" />
+              </label>
+              <label>
+                <span>Seed</span>
+                <input id="seed" type="number" value="42" />
+              </label>
+            </div>
+            <label class="toggle-row">
+              <input id="partSalvage" type="checkbox" checked />
+              <span>Footwear salvage</span>
+            </label>
+          </section>
+        </aside>
+
+        <section class="preview-panel" aria-label="预览">
+          <div class="preview-stage" id="previewStage">
+            <img id="sourcePreview" alt="输入图片预览" />
+            <div class="empty-state" id="emptyState">
+              <div class="empty-glyph" aria-hidden="true"></div>
+              <p>等待图片</p>
+            </div>
+          </div>
+          <div class="job-strip">
+            <div class="job-main">
+              <span class="status-dot" id="statusDot"></span>
+              <div>
+                <strong id="jobTitle">未开始</strong>
+                <p id="jobDetail">选择图片后启动任务</p>
+              </div>
+            </div>
+            <div class="progress-shell" aria-label="任务进度">
+              <div id="progressBar"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="result-panel" aria-label="结果">
+          <section class="tool-surface result-surface">
+            <div class="section-head">
+              <h2>结果</h2>
+              <button class="text-button" id="refreshBtn" type="button">刷新</button>
+            </div>
+            <div class="result-preview" id="resultPreview">
+              <span>暂无结果</span>
+            </div>
+            <div class="download-grid">
+              <button id="downloadPsdBtn" type="button" disabled>PSD</button>
+              <button id="downloadPreviewBtn" type="button" disabled>预览</button>
+              <button id="downloadMetaBtn" type="button" disabled>Metadata</button>
+              <button id="downloadDiagBtn" type="button" disabled>Diagnostics</button>
+            </div>
+          </section>
+
+          <section class="tool-surface">
+            <div class="section-head">
+              <h2>部件</h2>
+              <span class="counter" id="partCount">0</span>
+            </div>
+            <div class="part-list" id="partList"></div>
+          </section>
+
+          <section class="tool-surface">
+            <div class="section-head">
+              <h2>记录</h2>
+              <button class="text-button" id="clearHistoryBtn" type="button">清空</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <template id="partTemplate">
+      <article class="part-item">
+        <img alt="" />
+        <div>
+          <strong></strong>
+          <span></span>
+        </div>
+      </article>
+    </template>
+
+    <script src="/ui/app.js" defer></script>
+  </body>
+</html>
